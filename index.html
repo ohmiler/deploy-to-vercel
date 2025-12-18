@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InnoTech Solutions - ยกระดับธุรกิจของคุณ</title>
+    
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563EB',
+                        secondary: '#1E40AF',
+                        dark: '#1F2937',
+                        light: '#F3F4F6'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles & Animations */
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .blob {
+            position: absolute;
+            filter: blur(40px);
+            z-index: -1;
+            opacity: 0.4;
+            animation: move 10s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(20px, -20px) scale(1.1); }
+        }
+
+        /* Toast Notification */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #10B981;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 50;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-700 antialiased bg-white">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-40 transition-all duration-300 bg-white/90 backdrop-blur-md shadow-sm" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white text-xl font-bold">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <span class="font-bold text-2xl text-dark tracking-tight">Inno<span class="text-primary">Tech</span></span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#home" class="text-gray-600 hover:text-primary font-medium transition">หน้าแรก</a>
+                    <a href="#services" class="text-gray-600 hover:text-primary font-medium transition">บริการของเรา</a>
+                    <a href="#about" class="text-gray-600 hover:text-primary font-medium transition">เกี่ยวกับเรา</a>
+                    <a href="#testimonials" class="text-gray-600 hover:text-primary font-medium transition">รีวิวลูกค้า</a>
+                    <a href="#contact" class="px-5 py-2.5 bg-primary text-white rounded-full font-medium hover:bg-secondary transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                        ติดต่อเรา
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-primary focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div class="md:hidden hidden bg-white border-t border-gray-100 absolute w-full" id="mobile-menu">
+            <div class="px-4 pt-2 pb-6 space-y-2 shadow-lg">
+                <a href="#home" class="block px-3 py-3 text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-md">หน้าแรก</a>
+                <a href="#services" class="block px-3 py-3 text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-md">บริการของเรา</a>
+                <a href="#about" class="block px-3 py-3 text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-md">เกี่ยวกับเรา</a>
+                <a href="#testimonials" class="block px-3 py-3 text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-md">รีวิวลูกค้า</a>
+                <a href="#contact" class="block px-3 py-3 text-base font-medium text-primary font-bold hover:bg-gray-50 rounded-md">ติดต่อเรา</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-gradient-to-br from-gray-50 to-blue-50">
+        <!-- Background Blobs -->
+        <div class="blob bg-blue-300 w-96 h-96 rounded-full top-0 left-0 -ml-20 -mt-20"></div>
+        <div class="blob bg-purple-300 w-80 h-80 rounded-full bottom-0 right-0 -mr-20 -mb-20 animation-delay-2000"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="lg:grid lg:grid-cols-12 lg:gap-8 items-center">
+                <div class="sm:text-center md:max-w-2xl md:mx-auto lg:col-span-6 lg:text-left fade-in-up" style="animation-delay: 0.1s;">
+                    <div class="inline-flex items-center px-3 py-1 rounded-full border border-blue-200 bg-blue-50 text-primary text-sm font-medium mb-6">
+                        <span class="flex h-2 w-2 rounded-full bg-primary mr-2"></span>
+                        นวัตกรรมใหม่สำหรับปี 2025
+                    </div>
+                    <h1 class="text-4xl tracking-tight font-bold text-gray-900 sm:text-5xl md:text-6xl lg:text-5xl xl:text-6xl">
+                        ขับเคลื่อนธุรกิจของคุณด้วย
+                        <span class="text-primary block mt-2">เทคโนโลยีแห่งอนาคต</span>
+                    </h1>
+                    <p class="mt-4 text-lg text-gray-600 sm:mt-6">
+                        InnoTech Solutions มุ่งมั่นที่จะช่วยให้องค์กรของคุณเติบโตด้วยโซลูชันดิจิทัลที่ทันสมัย ปลอดภัย และตอบโจทย์ทุกความต้องการทางธุรกิจ
+                    </p>
+                    <div class="mt-8 sm:max-w-lg sm:mx-auto sm:text-center lg:text-left lg:mx-0 flex flex-col sm:flex-row gap-4">
+                        <a href="#contact" class="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-full text-white bg-primary hover:bg-secondary md:py-4 md:text-lg shadow-lg hover:shadow-xl transition transform hover:-translate-y-1">
+                            เริ่มต้นใช้งานฟรี
+                            <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </a>
+                        <a href="#services" class="inline-flex items-center justify-center px-8 py-3 border border-gray-300 text-base font-medium rounded-full text-gray-700 bg-white hover:bg-gray-50 md:py-4 md:text-lg shadow-sm transition">
+                            ดูบริการของเรา
+                        </a>
+                    </div>
+                    
+                    <!-- Social Proof -->
+                    <div class="mt-10 flex items-center gap-4 sm:justify-center lg:justify-start">
+                        <div class="flex -space-x-2">
+                            <img class="w-10 h-10 rounded-full border-2 border-white" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=64&h=64" alt="User">
+                            <img class="w-10 h-10 rounded-full border-2 border-white" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=64&h=64" alt="User">
+                            <img class="w-10 h-10 rounded-full border-2 border-white" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=64&h=64" alt="User">
+                            <div class="w-10 h-10 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-600">+500</div>
+                        </div>
+                        <p class="text-sm text-gray-500">ไว้วางใจโดยลูกค้ากว่า 500+ ราย</p>
+                    </div>
+                </div>
+                <div class="mt-12 relative sm:max-w-lg sm:mx-auto lg:mt-0 lg:max-w-none lg:mx-0 lg:col-span-6 lg:flex lg:items-center fade-in-up" style="animation-delay: 0.3s;">
+                    <div class="relative mx-auto w-full rounded-lg shadow-lg lg:max-w-md overflow-hidden group">
+                        <div class="absolute inset-0 bg-primary opacity-10 group-hover:opacity-0 transition duration-500"></div>
+                        <img class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700" src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Team working">
+                        <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent">
+                            <p class="text-white font-medium">ทีมงานมืออาชีพพร้อมดูแลคุณ</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-base text-primary font-semibold tracking-wide uppercase">บริการของเรา</h2>
+                <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                    โซลูชันครบวงจรเพื่อธุรกิจของคุณ
+                </p>
+                <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">
+                    เรามีเครื่องมือและบริการที่หลากหลายเพื่อช่วยให้คุณทำงานได้ง่ายขึ้นและมีประสิทธิภาพมากขึ้น
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Service 1 -->
+                <div class="relative p-8 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl transition duration-300 group">
+                    <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-blue-50 rounded-full opacity-50 group-hover:scale-110 transition"></div>
+                    <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center text-primary text-2xl mb-6">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">พัฒนาเว็บไซต์</h3>
+                    <p class="text-gray-500 mb-4">สร้างเว็บไซต์ที่ทันสมัย รองรับทุกอุปกรณ์ ด้วยเทคโนโลยีล่าสุด เพื่อภาพลักษณ์ที่ดีขององค์กร</p>
+                    <a href="#" class="text-primary font-medium hover:text-secondary inline-flex items-center">
+                        อ่านเพิ่มเติม <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                    </a>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="relative p-8 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl transition duration-300 group">
+                    <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center text-green-600 text-2xl mb-6">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">การตลาดดิจิทัล</h3>
+                    <p class="text-gray-500 mb-4">เพิ่มยอดขายและขยายฐานลูกค้าด้วยกลยุทธ์การตลาดออนไลน์ที่แม่นยำและวัดผลได้จริง</p>
+                    <a href="#" class="text-green-600 font-medium hover:text-green-700 inline-flex items-center">
+                        อ่านเพิ่มเติม <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                    </a>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="relative p-8 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl transition duration-300 group">
+                    <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600 text-2xl mb-6">
+                        <i class="fa-solid fa-mobile-screen"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">แอพพลิเคชันมือถือ</h3>
+                    <p class="text-gray-500 mb-4">พัฒนาแอพพลิเคชันทั้ง iOS และ Android ที่ใช้งานง่าย ลื่นไหล ตอบโจทย์ผู้ใช้งานยุคใหม่</p>
+                    <a href="#" class="text-purple-600 font-medium hover:text-purple-700 inline-flex items-center">
+                        อ่านเพิ่มเติม <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                    </a>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="relative p-8 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl transition duration-300 group">
+                    <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 text-2xl mb-6">
+                        <i class="fa-solid fa-cloud"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Cloud Solutions</h3>
+                    <p class="text-gray-500 mb-4">ระบบคลาวด์ที่ปลอดภัยและยืดหยุ่น ช่วยให้คุณเข้าถึงข้อมูลได้ทุกที่ ทุกเวลา</p>
+                    <a href="#" class="text-orange-600 font-medium hover:text-orange-700 inline-flex items-center">
+                        อ่านเพิ่มเติม <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                    </a>
+                </div>
+
+                <!-- Service 5 -->
+                <div class="relative p-8 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl transition duration-300 group">
+                    <div class="w-14 h-14 bg-red-100 rounded-xl flex items-center justify-center text-red-600 text-2xl mb-6">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">วิเคราะห์ข้อมูล</h3>
+                    <p class="text-gray-500 mb-4">เปลี่ยนข้อมูลดิบให้เป็นข้อมูลเชิงลึกที่มีค่า เพื่อการตัดสินใจทางธุรกิจที่ชาญฉลาด</p>
+                    <a href="#" class="text-red-600 font-medium hover:text-red-700 inline-flex items-center">
+                        อ่านเพิ่มเติม <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                    </a>
+                </div>
+
+                <!-- Service 6 -->
+                <div class="relative p-8 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl transition duration-300 group">
+                    <div class="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 text-2xl mb-6">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">ที่ปรึกษาไอที</h3>
+                    <p class="text-gray-500 mb-4">ทีมผู้เชี่ยวชาญพร้อมให้คำปรึกษาและแก้ไขปัญหาด้านไอทีของคุณตลอด 24 ชั่วโมง</p>
+                    <a href="#" class="text-indigo-600 font-medium hover:text-indigo-700 inline-flex items-center">
+                        อ่านเพิ่มเติม <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="bg-dark py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div>
+                    <div class="text-4xl font-bold text-white mb-2">10+</div>
+                    <div class="text-gray-400">ปีแห่งประสบการณ์</div>
+                </div>
+                <div>
+                    <div class="text-4xl font-bold text-white mb-2">500+</div>
+                    <div class="text-gray-400">โปรเจกต์ที่สำเร็จ</div>
+                </div>
+                <div>
+                    <div class="text-4xl font-bold text-white mb-2">50+</div>
+                    <div class="text-gray-400">รางวัลที่ได้รับ</div>
+                </div>
+                <div>
+                    <div class="text-4xl font-bold text-white mb-2">99%</div>
+                    <div class="text-gray-400">ลูกค้าพึงพอใจ</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lg:grid lg:grid-cols-2 lg:gap-16 items-center">
+                <div class="relative">
+                    <div class="absolute inset-0 bg-secondary rounded-3xl transform rotate-3 opacity-20"></div>
+                    <img class="relative rounded-3xl shadow-2xl w-full" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="About Us">
+                </div>
+                <div class="mt-12 lg:mt-0">
+                    <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl mb-6">เกี่ยวกับ InnoTech Solutions</h2>
+                    <p class="text-lg text-gray-600 mb-6">
+                        เราคือนักพัฒนานวัตกรรมที่มีความหลงใหลในการสร้างสรรค์เทคโนโลยีเพื่อเปลี่ยนโลก ก่อตั้งขึ้นในปี 2015 ด้วยเป้าหมายที่จะช่วยให้ธุรกิจไทยก้าวไกลสู่ระดับสากล
+                    </p>
+                    <p class="text-lg text-gray-600 mb-8">
+                        ทีมงานของเราประกอบด้วยวิศวกรซอฟต์แวร์ ดีไซเนอร์ และนักการตลาดที่มีประสบการณ์สูง พร้อมที่จะทำงานร่วมกับคุณเพื่อสร้างผลลัพธ์ที่ดีที่สุด
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <i class="fa-solid fa-check-circle text-green-500 text-xl mt-1"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold text-gray-900">คุณภาพระดับสากล</h4>
+                                <p class="text-gray-500">มาตรฐานการทำงานที่ได้รับการยอมรับในระดับสากล</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <i class="fa-solid fa-check-circle text-green-500 text-xl mt-1"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold text-gray-900">ใส่ใจทุกรายละเอียด</h4>
+                                <p class="text-gray-500">เราดูแลโปรเจกต์ของคุณเหมือนเป็นธุรกิจของเราเอง</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-extrabold text-center text-gray-900 mb-16">เสียงตอบรับจากลูกค้า</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Review 1 -->
+                <div class="bg-gray-50 p-8 rounded-2xl relative">
+                    <i class="fa-solid fa-quote-right absolute top-6 right-6 text-gray-200 text-4xl"></i>
+                    <p class="text-gray-600 mb-6 italic">"บริการดีเยี่ยม ทีมงานมีความเป็นมืออาชีพมาก ช่วยแก้ปัญหาให้เราได้อย่างรวดเร็ว เว็บไซต์ใหม่สวยงามและใช้งานง่ายมากครับ"</p>
+                    <div class="flex items-center">
+                        <img class="w-12 h-12 rounded-full object-cover" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=64&h=64" alt="Client">
+                        <div class="ml-4">
+                            <h4 class="font-bold text-gray-900">คุณสมชาย ใจดี</h4>
+                            <p class="text-sm text-gray-500">CEO, TechStartup Thai</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="bg-gray-50 p-8 rounded-2xl relative">
+                    <i class="fa-solid fa-quote-right absolute top-6 right-6 text-gray-200 text-4xl"></i>
+                    <p class="text-gray-600 mb-6 italic">"ตั้งแต่ใช้บริการ Digital Marketing ของที่นี่ ยอดขายเพิ่มขึ้นอย่างเห็นได้ชัด แนะนำเลยค่ะสำหรับใครที่ต้องการขยายธุรกิจ"</p>
+                    <div class="flex items-center">
+                        <img class="w-12 h-12 rounded-full object-cover" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=64&h=64" alt="Client">
+                        <div class="ml-4">
+                            <h4 class="font-bold text-gray-900">คุณวิภาดา มั่นคง</h4>
+                            <p class="text-sm text-gray-500">Marketing Director, Fashion Brand</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="bg-gray-50 p-8 rounded-2xl relative">
+                    <i class="fa-solid fa-quote-right absolute top-6 right-6 text-gray-200 text-4xl"></i>
+                    <p class="text-gray-600 mb-6 italic">"ประทับใจระบบ Cloud ที่วางให้ เสถียรมากครับ ไม่เคยล่มเลย ทำให้การทำงานของพนักงานราบรื่นขึ้นเยอะ"</p>
+                    <div class="flex items-center">
+                        <img class="w-12 h-12 rounded-full object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=64&h=64" alt="Client">
+                        <div class="ml-4">
+                            <h4 class="font-bold text-gray-900">คุณธนพล รุ่งเรือง</h4>
+                            <p class="text-sm text-gray-500">CTO, Logistics Co.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-blue-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lg:grid lg:grid-cols-2 lg:gap-16">
+                <div class="text-white mb-10 lg:mb-0">
+                    <h2 class="text-3xl font-extrabold sm:text-4xl mb-6">พร้อมที่จะเริ่มต้นหรือยัง?</h2>
+                    <p class="text-blue-100 text-lg mb-8">
+                        ติดต่อเราวันนี้เพื่อรับคำปรึกษาฟรี เราพร้อมที่จะช่วยคุณวางแผนและพัฒนาธุรกิจของคุณให้เติบโตอย่างยั่งยืน
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-blue-200 text-sm">โทรศัพท์</p>
+                                <p class="text-lg font-bold">02-123-4567</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-blue-200 text-sm">อีเมล</p>
+                                <p class="text-lg font-bold">contact@innotech.com</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-blue-200 text-sm">ที่อยู่</p>
+                                <p class="text-lg font-bold">123 อาคารสาทรทาวเวอร์, กรุงเทพฯ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <form id="contactForm" onsubmit="handleFormSubmit(event)">
+                        <div class="space-y-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-700">ชื่อ-นามสกุล</label>
+                                <input type="text" id="name" required class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition" placeholder="กรุณากรอกชื่อของคุณ">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700">อีเมล</label>
+                                <input type="email" id="email" required class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition" placeholder="example@email.com">
+                            </div>
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-gray-700">ข้อความ</label>
+                                <textarea id="message" rows="4" required class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary focus:border-primary transition" placeholder="รายละเอียดที่ต้องการสอบถาม..."></textarea>
+                            </div>
+                            <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-primary hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition transform hover:-translate-y-1">
+                                ส่งข้อความ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark pt-12 pb-8 text-gray-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-4 text-white">
+                        <i class="fa-solid fa-layer-group text-primary text-2xl"></i>
+                        <span class="font-bold text-xl">InnoTech</span>
+                    </div>
+                    <p class="text-sm">
+                        เรามุ่งมั่นที่จะนำเสนอโซลูชันเทคโนโลยีที่ดีที่สุดเพื่อความสำเร็จของธุรกิจคุณ
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold mb-4">บริการ</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-white transition">Web Development</a></li>
+                        <li><a href="#" class="hover:text-white transition">Mobile App</a></li>
+                        <li><a href="#" class="hover:text-white transition">Digital Marketing</a></li>
+                        <li><a href="#" class="hover:text-white transition">Cloud Services</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold mb-4">บริษัท</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-white transition">เกี่ยวกับเรา</a></li>
+                        <li><a href="#" class="hover:text-white transition">ทีมงาน</a></li>
+                        <li><a href="#" class="hover:text-white transition">ร่วมงานกับเรา</a></li>
+                        <li><a href="#" class="hover:text-white transition">ข่าวสาร</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold mb-4">ติดตามเรา</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center hover:bg-primary hover:text-white transition">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center hover:bg-blue-400 hover:text-white transition">
+                            <i class="fa-brands fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center hover:bg-pink-600 hover:text-white transition">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center hover:bg-blue-700 hover:text-white transition">
+                            <i class="fa-brands fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-sm">&copy; 2025 InnoTech Solutions Co., Ltd. สงวนลิขสิทธิ์.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0 text-sm">
+                    <a href="#" class="hover:text-white">นโยบายความเป็นส่วนตัว</a>
+                    <a href="#" class="hover:text-white">เงื่อนไขการใช้บริการ</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Component -->
+    <div id="toast">
+        <i class="fa-solid fa-check-circle mr-2"></i> ส่งข้อความเรียบร้อยแล้ว! เราจะติดต่อกลับโดยเร็วที่สุด
+    </div>
+
+    <script>
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking a link
+        menu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+            });
+        });
+
+        // Smooth Scroll handling for older browsers (optional fallback)
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Handle Form Submit
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            // Show loading state (optional visual feedback)
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังส่ง...';
+            submitBtn.disabled = true;
+
+            // Simulate API call
+            setTimeout(() => {
+                // Reset form
+                document.getElementById('contactForm').reset();
+                
+                // Reset button
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+
+                // Show Toast
+                showToast();
+            }, 1500);
+        }
+
+        // Show Toast Notification
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+    </script>
+</body>
+</html>
